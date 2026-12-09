@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COLORS } from '../theme';
 import { Line } from 'react-chartjs-2';
 import { backtestAPI, errorMessage } from '../api/client';
 
@@ -42,8 +43,8 @@ const BacktestPanel = () => {
     datasets: [{
       label: 'Equity ($)',
       data: result.equity_curve.map((p) => p.equity),
-      borderColor: '#667eea',
-      backgroundColor: 'rgba(102,126,234,0.1)',
+      borderColor: COLORS.accent,
+      backgroundColor: COLORS.accentFill,
       pointRadius: 0,
       borderWidth: 2,
       fill: true,

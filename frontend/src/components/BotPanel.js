@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { botAPI, errorMessage } from '../api/client';
 import { useAccess } from '../access';
+import { Heatmap } from './MarketData';
 
 const money = (v) => (v == null ? '—' : `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 
@@ -152,6 +153,14 @@ const BotPanel = () => {
             <p className="muted small">No models yet. They train automatically once at least 10 signal-based trades have closed with both wins and losses.</p>
           )}
         </div>
+      </div>
+
+      <div className="card">
+        <div className="row-between">
+          <h3>Market heatmap</h3>
+          <span className="muted small">today's move · refreshes every 30s</span>
+        </div>
+        <Heatmap />
       </div>
 
       <div className="two-col">

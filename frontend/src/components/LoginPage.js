@@ -44,7 +44,7 @@ const LoginPage = ({ onLoggedIn }) => {
   return (
     <div className="App">
       <header className="app-header">
-        <h1>📈 Day Trading Bot</h1>
+        <h1>DAY TRADING BOT</h1>
         <p>Strategy signals, automated paper trading &amp; performance analytics</p>
       </header>
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { analyticsAPI, errorMessage } from '../api/client';
+import { COLORS } from '../theme';
 import { Line, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -59,7 +60,7 @@ const AnalyticsPanel = () => {
     datasets: [{
       label: 'Profit/Loss ($)',
       data: bySymbol.map((s) => s.total_pnl),
-      backgroundColor: bySymbol.map((s) => (s.total_pnl >= 0 ? '#10b981' : '#ef4444')),
+      backgroundColor: bySymbol.map((s) => (s.total_pnl >= 0 ? COLORS.up : COLORS.down)),
       maxBarThickness: 60,
     }],
   };
@@ -69,8 +70,8 @@ const AnalyticsPanel = () => {
     datasets: [{
       label: 'Cumulative P&L ($)',
       data: curve.map((p) => p.cumulative_pnl),
-      borderColor: '#667eea',
-      backgroundColor: 'rgba(102,126,234,0.1)',
+      borderColor: COLORS.accent,
+      backgroundColor: COLORS.accentFill,
       fill: true,
       pointRadius: 2,
     }],

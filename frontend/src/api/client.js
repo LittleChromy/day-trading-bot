@@ -121,6 +121,7 @@ export const botAPI = {
   universe: () => api.get('/bot/universe'),
   rescan: () => api.post('/bot/universe'),
   notifyTest: () => api.post('/bot/notify-test'),
+  quotes: () => api.get('/bot/quotes'),
 };
 
 export const backtestAPI = {

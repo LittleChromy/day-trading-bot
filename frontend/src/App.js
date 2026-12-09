@@ -7,6 +7,8 @@ import BacktestPanel from './components/BacktestPanel';
 import SettingsPanel from './components/SettingsPanel';
 import AdminPanel from './components/AdminPanel';
 import LoginPage from './components/LoginPage';
+import { TickerTape } from './components/MarketData';
+import './theme';
 import { healthAPI, authAPI, getSessionToken, setSessionToken, setLoggedOutHandler } from './api/client';
 import { AccessContext } from './access';
 import './App.css';
@@ -74,12 +76,14 @@ function App() {
           </span>
           <button className="link-button" onClick={logout}>Log out</button>
         </div>
-        <h1>📈 Day Trading Bot</h1>
+        <h1>DAY TRADING BOT</h1>
         <p>Strategy signals, automated paper trading &amp; performance analytics</p>
         {health && health.status !== 'healthy' && (
           <span className="health-badge bad">API {health.status}</span>
         )}
       </header>
+
+      <TickerTape />
 
       <nav className="app-nav">
         {tabs.map((t) => (

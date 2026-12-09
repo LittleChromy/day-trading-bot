@@ -1,5 +1,12 @@
 # Day Trading Bot - Changelog
 
+## [1.5.0] - 2026-12-09
+
+### Added
+- Dark "trading terminal" theme across the dashboard (monospace numbers, green/red accents)
+- Scrolling live-price ticker under the header and a market heatmap on the Bot tab
+- `GET /api/bot/quotes`: price and today's change for every analyzed stock, cached 30 seconds
+
 ## [1.4.0] - 2026-11-17
 
 ### Added

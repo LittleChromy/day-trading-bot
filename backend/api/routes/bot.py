@@ -154,3 +154,46 @@ def notify_test():
     if ok:
         return jsonify({'status': 'success', 'message': 'Test message sent to Discord'}), 200
     return jsonify({'status': 'error', 'message': notifier.last_error or 'Notification failed'}), 400
+
+
+_QUOTE_CACHE = {'time': 0.0, 'data': None}
+QUOTE_TTL_SECONDS = 30
+
+
+@bot_bp.route('/quotes', methods=['GET'])
+def quotes():
+    """
+    Latest price and today's % change for every stock being analyzed (ticker tape and heatmap).
+    Shared by all users and cached for QUOTE_TTL_SECONDS.
+    """
+    import time
+    now = time.time()
+    cached = _QUOTE_CACHE['data']
+    if cached is not None and now - _QUOTE_CACHE['time'] < QUOTE_TTL_SECONDS:
+        return jsonify(cached), 200
+
+    scanner = current_app.scanner
+    data = current_app.data_handler
+    symbols = scanner.symbols()
+    sources = {d['symbol']: d['source'] for d in scanner.status().get('scanned', [])}
+    rows = []
+    if data.configured and symbols:
+        try:
+            snapshot = data.get_snapshot_quotes(symbols)
+        except Exception as e:
+            logger.warning(f"Quote snapshot failed: {e}")
+            snapshot = {}
+        for symbol in symbols:
+            quote = snapshot.get(symbol)
+            if not quote:
+                continue
+            change = quote.get('change_pct')
+            rows.append({
+                'symbol': symbol,
+                'price': round(quote['price'], 2),
+                'change_pct': round(change, 2) if change is not None else None,
+                'source': sources.get(symbol, 'watchlist'),
+            })
+    body = {'status': 'success', 'quotes': rows}
+    _QUOTE_CACHE.update(time=now, data=body)
+    return jsonify(body), 200

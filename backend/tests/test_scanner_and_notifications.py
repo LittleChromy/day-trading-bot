@@ -166,3 +166,19 @@ def test_scanner_results_are_cached_and_drive_signal_generation(app, client, fak
     fake_data.most_actives = [{'symbol': 'AMD', 'volume': 1}]
     assert 'NVDA' in app.scanner.symbols()                   # cached
     assert client.post('/api/bot/universe').get_json()['symbols'][0] == 'AMD'  # forced refresh
+
+
+def test_quotes_for_ticker_and_heatmap(app, user_client, fake_data):
+    import api.routes.bot as bot_routes
+    bot_routes._QUOTE_CACHE.update(time=0.0, data=None)
+    app.config.update(STOCK_SYMBOLS=['AAPL', 'MSFT', 'NONE'])
+    fake_data.quotes = {'AAPL': {'price': 190.123, 'change_pct': 1.234}, 'MSFT': {'price': 410.0, 'change_pct': None}}
+    body = user_client.get('/api/bot/quotes').get_json()
+    assert body['quotes'] == [
+        {'symbol': 'AAPL', 'price': 190.12, 'change_pct': 1.23, 'source': 'watchlist'},
+        {'symbol': 'MSFT', 'price': 410.0, 'change_pct': None, 'source': 'watchlist'},
+    ]
+    fake_data.quotes = {}
+    assert len(user_client.get('/api/bot/quotes').get_json()['quotes']) == 2  # served from cache
+    bot_routes._QUOTE_CACHE.update(time=0.0, data=None)
+    assert app.test_client().get('/api/bot/quotes').status_code == 401
