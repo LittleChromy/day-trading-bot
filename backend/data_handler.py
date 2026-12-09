@@ -284,3 +284,17 @@ class AlpacaDataHandler:
             except Exception:
                 cache[symbol] = False
         return cache[symbol]
+
+    # -------------------------------------------------------------------- news
+    def get_news(self, symbols, start, limit=50, page_token=None):
+        """
+        Alpaca news (Benzinga feed, included with Alpaca market data).
+        Returns (articles, next_page_token); each article has id, headline, summary,
+        source, url, symbols, created_at.
+        """
+        params = {'symbols': ','.join(symbols), 'start': start, 'limit': min(limit, 50),
+                  'sort': 'desc', 'include_content': 'false'}
+        if page_token:
+            params['page_token'] = page_token
+        data = self._data_get('/v1beta1/news', params)
+        return data.get('news') or [], data.get('next_page_token')

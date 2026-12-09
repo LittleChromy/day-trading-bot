@@ -6,6 +6,7 @@ import BotPanel from './components/BotPanel';
 import BacktestPanel from './components/BacktestPanel';
 import SettingsPanel from './components/SettingsPanel';
 import AdminPanel from './components/AdminPanel';
+import IntelPanel from './components/IntelPanel';
 import LoginPage from './components/LoginPage';
 import { TickerTape } from './components/MarketData';
 import './theme';
@@ -16,6 +17,7 @@ import './App.css';
 const TABS = [
   { id: 'bot', label: 'Bot', Component: BotPanel },
   { id: 'signals', label: 'Signals', Component: SignalsPanel },
+  { id: 'intel', label: 'Intel', Component: IntelPanel },
   { id: 'trades', label: 'Trades', Component: TradesPanel },
   { id: 'analytics', label: 'Analytics', Component: AnalyticsPanel },
   { id: 'backtest', label: 'Backtest', Component: BacktestPanel },

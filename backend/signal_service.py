@@ -43,6 +43,7 @@ def generate_signals(app, symbols=None):
     predictor = _predictor(app)
     created = []
     no_data = []
+    vetoed = []
 
     for symbol in symbols:
         bars = app.data_handler.get_bars(symbol, cfg.get('BAR_TIMEFRAME'), cfg.get('BAR_LIMIT'))
@@ -57,8 +58,19 @@ def generate_signals(app, symbols=None):
 
         price = float(bars['close'].iloc[-1])
         confidence = base_conf
+        intel = getattr(app, 'intel', None)
+        if intel is not None:
+            try:
+                confidence, veto = intel.apply(symbol, signal_type, confidence, details)
+            except Exception as e:  # intel must never stop signal generation
+                logger.warning(f"Intel check failed for {symbol}: {e}")
+                veto = None
+            if veto:
+                vetoed.append({'symbol': symbol, 'signal': signal_type, 'reason': veto})
+                logger.info(f"{signal_type} {symbol} {veto}")
+                continue
         if predictor is not None:
-            confidence = predictor.predict_signal_quality(details, base_conf, signal_type, price)
+            confidence = predictor.predict_signal_quality(details, confidence, signal_type, price)
 
         if confidence < threshold:
             continue
@@ -84,7 +96,7 @@ def generate_signals(app, symbols=None):
         created.append(signal)
 
     db.session.commit()
-    app.last_scan = {'symbols': symbols, 'no_data': no_data, 'time': datetime.utcnow().isoformat()}
+    app.last_scan = {'symbols': symbols, 'no_data': no_data, 'vetoed': vetoed, 'time': datetime.utcnow().isoformat()}
     if symbols and len(no_data) == len(symbols):
         logger.warning("No market data for any symbol - check the Alpaca API keys and the backend log")
     if created:

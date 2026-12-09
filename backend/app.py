@@ -8,6 +8,7 @@ from auth import init_auth
 from config import config
 from data_handler import AlpacaDataHandler
 from models import db, ensure_schema
+from intel import IntelService
 from notifier import DiscordNotifier
 from scanner import StockScanner
 from strategies import StrategyEngine
@@ -42,12 +43,13 @@ def create_app(config_name=None, data_handler=None, start_scheduler=None):
                                    notify_trades=app.config.get('NOTIFY_TRADES', True))
     app.scanner = StockScanner(app)
     app.trading_bot = TradingBot(app)
+    app.intel = IntelService(app)
 
     if not app.data_handler.configured:
         logger.warning("Alpaca API keys are not set: market data, signals and Alpaca execution are unavailable")
 
     from api.routes import (signals_bp, trades_bp, analytics_bp, health_bp, bot_bp, backtest_bp,
-                            account_bp, admin_bp)
+                            account_bp, admin_bp, intel_bp)
     app.register_blueprint(signals_bp, url_prefix='/api/signals')
     app.register_blueprint(trades_bp, url_prefix='/api/trades')
     app.register_blueprint(analytics_bp, url_prefix='/api/analytics')
@@ -56,6 +58,7 @@ def create_app(config_name=None, data_handler=None, start_scheduler=None):
     app.register_blueprint(backtest_bp, url_prefix='/api/backtest')
     app.register_blueprint(account_bp, url_prefix='/api/account')
     app.register_blueprint(admin_bp, url_prefix='/api/admin')
+    app.register_blueprint(intel_bp, url_prefix='/api/intel')
 
     init_auth(app)
 

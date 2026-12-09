@@ -124,6 +124,13 @@ export const botAPI = {
   quotes: () => api.get('/bot/quotes'),
 };
 
+export const intelAPI = {
+  status: () => api.get('/intel/status'),
+  summary: () => api.get('/intel/summary'),
+  feed: (params = {}) => api.get('/intel/feed', { params }),
+  refresh: () => api.post('/intel/refresh'),
+};
+
 export const backtestAPI = {
   run: (params) => api.post('/backtest/run', params),
 };

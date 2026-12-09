@@ -23,6 +23,11 @@ class SignalScheduler:
         with self.app.app_context():
             self.app.trading_bot.run_cycle(generate=False)
 
+    def _intel(self):
+        with self.app.app_context():
+            result = self.app.intel.refresh()
+            logger.info(f"Intel refresh: {result}")
+
     def _retrain(self):
         with self.app.app_context():
             from ml_trainer import MLTrainer
@@ -39,6 +44,10 @@ class SignalScheduler:
         if cfg['CHECK_INTERVAL'] < cfg['SIGNAL_INTERVAL']:
             self.scheduler.add_job(self._monitor, 'interval', seconds=cfg['CHECK_INTERVAL'], id='monitor')
         self.scheduler.add_job(self._retrain, 'interval', hours=cfg['RETRAIN_INTERVAL_HOURS'], id='retrain')
+        if cfg.get('INTEL_ENABLED', True):
+            from datetime import datetime, timedelta
+            self.scheduler.add_job(self._intel, 'interval', minutes=cfg.get('INTEL_INTERVAL_MINUTES', 15),
+                                   id='intel', next_run_time=datetime.now() + timedelta(seconds=20))
         self.scheduler.start()
         logger.info(f"Scheduler started: bot cycle every {cfg['SIGNAL_INTERVAL']}s, "
                     f"position checks every {cfg['CHECK_INTERVAL']}s, "

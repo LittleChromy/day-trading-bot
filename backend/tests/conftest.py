@@ -83,6 +83,11 @@ class FakeDataHandler:
     def get_account_info(self):
         return None
 
+    news = []
+
+    def get_news(self, symbols, start, limit=50, page_token=None):
+        return [n for n in self.news if set(n.get('symbols', [])) & set(symbols)], None
+
     def get_most_actives(self, top=50):
         if self.screener_error:
             raise RuntimeError(self.screener_error)

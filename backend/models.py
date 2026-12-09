@@ -318,6 +318,48 @@ def ensure_schema():
             logger.info(f"Added missing column {table.name}.{column.name}")
 
 
+class IntelItem(db.Model):
+    """
+    One piece of market intel: a news headline, an insider trade, a big-stake filing,
+    a social-buzz reading or an unusual-activity alert. Shared by all users.
+    """
+    __tablename__ = 'intel_items'
+    __table_args__ = (db.UniqueConstraint('source', 'external_id', name='uq_intel_source_external'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    kind = db.Column(db.String(20), nullable=False, index=True)    # news, insider, filing, buzz, anomaly
+    source = db.Column(db.String(30), nullable=False)               # alpaca_news, sec, stocktwits, reddit, market
+    external_id = db.Column(db.String(200), nullable=False)          # dedupe key within the source
+    symbol = db.Column(db.String(10), nullable=True, index=True)
+    event_time = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
+    title = db.Column(db.Text, nullable=False)
+    url = db.Column(db.Text, nullable=True)
+    score = db.Column(db.Float, nullable=True)       # direction: -1 (bearish) .. +1 (bullish)
+    magnitude = db.Column(db.Float, nullable=True)   # size: dollars, ratio, z-score...
+    details = db.Column(db.Text, nullable=True)      # JSON
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    def get_details(self):
+        try:
+            return json.loads(self.details or '{}')
+        except ValueError:
+            return {}
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'kind': self.kind,
+            'source': self.source,
+            'symbol': self.symbol,
+            'time': _iso(self.event_time),
+            'title': self.title,
+            'url': self.url,
+            'score': self.score,
+            'magnitude': self.magnitude,
+            'details': self.get_details(),
+        }
+
+
 def assign_legacy_data(admin):
     """
     Data created before accounts existed belongs to the first admin.

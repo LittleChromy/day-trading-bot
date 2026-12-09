@@ -1,5 +1,17 @@
 # Day Trading Bot - Changelog
 
+## [1.6.0] - 2026-12-09
+
+### Added
+- Market intel (`intel/`, Intel tab): Alpaca news headlines scored for sentiment, SEC Form 4
+  insider buys/sells and Schedule 13D/13G stakes, StockTwits and Reddit buzz against each stock's
+  own normal, and volume/price anomaly alerts. Refreshed every 15 minutes.
+- Intel votes on signals (`news_sentiment`, `insider_activity`, `social_buzz`,
+  `unusual_activity`): confidence nudged by up to 10 points; clearly bad news blocks buys.
+  Votes are recorded so the strategy scorecard shows whether each source helps.
+- `/api/intel/status|summary|feed|refresh`; new settings `INTEL_*`, `SEC_USER_AGENT`,
+  `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`
+
 ## [1.5.0] - 2026-12-09
 
 ### Added

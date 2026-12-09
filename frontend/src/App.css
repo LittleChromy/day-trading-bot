@@ -321,3 +321,20 @@ code { background: var(--panel-2); color: var(--accent); padding: 0.05rem 0.3rem
   .signals-grid { grid-template-columns: 1fr; }
   .app-content { padding: 0 0.75rem; }
 }
+
+/* ---------- intel ---------- */
+.source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.source-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 0.9rem; }
+.source-card p { margin-top: 0.35rem; }
+.source-card .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); margin-top: 0.3rem; }
+.source-card.on .dot { background: var(--up); box-shadow: 0 0 8px var(--up); }
+.source-card.err .dot { background: var(--down); box-shadow: 0 0 8px var(--down); }
+.source-card.off { opacity: 0.7; }
+.intel-feed { list-style: none; max-height: 520px; overflow-y: auto; font-size: 0.84rem; }
+.intel-feed li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+.intel-feed .time { width: 4.5rem; flex-shrink: 0; font-family: var(--mono); }
+.intel-feed .sym { font-family: var(--mono); color: var(--text-strong); text-decoration: none; }
+.intel-feed .title a { color: inherit; text-decoration: none; }
+.intel-feed .title a:hover { text-decoration: underline; }
+.source-card p { overflow-wrap: anywhere; }
+.data-table th.num { font-family: inherit; }

@@ -10,6 +10,8 @@ in a local simulated ledger or through an Alpaca paper account.
   momentum vote on every symbol; weighted agreement becomes a confidence score.
 - **Stock scanner** – picks the day's most active stocks and movers on its own, filtered
   for price, size of the move and tradability, alongside your fixed watchlist.
+- **Market intel** – news sentiment, SEC insider trades and 5%+ stakes, StockTwits/Reddit
+  buzz and unusual-activity alerts; they nudge the bot's confidence and bad news blocks buys.
 - **Discord notifications** – signals, entries, exits with P&L, problems and a daily summary.
 - **Automated trading** – opt-in. Opens positions from high-confidence signals, attaches
   stop-loss / take-profit, and closes everything before the market closes.
@@ -51,6 +53,7 @@ backend/
   strategies/            indicators + StrategyEngine (signal scoring)
   scanner.py             picks which stocks to analyze (Alpaca screener + filters)
   notifier.py            Discord notifications
+  intel/                 news, SEC, social and unusual-activity collectors
   auth.py                logins, sessions, admin/user roles
   manage.py              command-line password reset / admin tools
   signal_service.py      scan symbols, store signals, credit strategies after trades

@@ -108,6 +108,45 @@ problems (no market data, rejected orders, daily loss limit hit) and a summary a
 `NOTIFY_SIGNALS=false` keeps only trade messages. The webhook URL is a secret: anyone who has it
 can post to your channel.
 
+### Market intel (Intel tab)
+
+Every `INTEL_INTERVAL_MINUTES` (15) the bot collects, for the stocks it is analyzing:
+
+| Source | What it reads | Needs |
+|---|---|---|
+| News | Headlines from Alpaca's news feed, scored good/bad with a finance word list | your Alpaca keys |
+| SEC | Form 4: open-market buys and sells by CEOs, directors and 10%+ owners (filed within 2 business days). Schedule 13D/13G: someone took a 5%+ stake. Checked every `INTEL_SEC_HOURS` (6). | `SEC_USER_AGENT` |
+| StockTwits | Message volume vs. the stock's own normal, and the Bullish/Bearish tags | nothing |
+| Reddit | Ticker mentions in new posts on r/wallstreetbets, r/stocks, r/investing, r/StockMarket, r/options | `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` |
+| Unusual activity | Volume spikes (3x normal), price shocks (3x the usual move in one bar), big daily moves (6%+) | your Alpaca keys |
+
+How it affects trading (`INTEL_AFFECTS_TRADING=true`):
+
+- Intel never creates a trade on its own. Signals still need at least `MIN_AGREEING_STRATEGIES`
+  price indicators to agree.
+- Each intel source with a clear opinion adds a vote to the signal: `news_sentiment`,
+  `insider_activity` (net insider buying of $100K+, or $10M+ of selling with no buyers),
+  `social_buzz` (3x normal chatter that clearly leans one way) and `unusual_activity`.
+  Agreeing votes add `INTEL_BOOST` (3 points) to the confidence, opposing votes subtract it,
+  capped at `INTEL_MAX_ADJUST` (10 points).
+- Clearly bad news (sentiment -0.5 or worse across 2+ articles in 24h) blocks a BUY, and clearly
+  good news blocks a SELL (`INTEL_NEWS_VETO`).
+- The votes are stored with each signal, so **Analytics → Strategy scorecard** shows the real win
+  rate of each intel source on your trades. Turn a source off if it doesn't earn its keep.
+- Intel can't be backtested (there's no history of it), so judge it in simulated trading.
+
+Setting up the optional sources:
+
+- **SEC**: add `SEC_USER_AGENT=DayTradingBot yourname@example.com` with your own email. The SEC
+  blocks requests without a contact.
+- **Reddit**: log in at https://www.reddit.com/prefs/apps → "create another app" → choose
+  **script**, name it, redirect URI `http://localhost:8080` → Create. The client ID is the short
+  code under the app name; the secret is labelled "secret". Put both in `.env`.
+
+Why not TikTok, Instagram, Facebook or X? The first three have no way for a program to search
+posts; scraping them breaks their terms, needs logged-in accounts and gets blocked. X has an API
+but search access is paid.
+
 ### Confidence score
 
 ```
@@ -257,6 +296,12 @@ user; admins can pass `?user_id=<id>` to trades and analytics endpoints to look 
 - `PUT  /api/admin/signup` `{"allowed": bool}`
 - Also admin-only: `POST /api/signals/generate`, `/api/bot/run`, `/api/bot/retrain`, `POST /api/bot/universe`
 
+### Intel
+- `GET  /api/intel/status` – each source: on/off, last check, last error; signals blocked last scan
+- `GET  /api/intel/summary` – per analyzed stock: news mood, insider net $, stakes, buzz, alerts, votes
+- `GET  /api/intel/feed?kind=news|insider|filing|buzz|anomaly&symbol=AAPL&hours=72`
+- `POST /api/intel/refresh` – collect everything now (admin)
+
 ### Health
 - `GET /api/health/status`
 
@@ -312,6 +357,7 @@ start its own scheduler and trade the same signals.
 | `subscription does not permit querying recent SIP data` | Set `ALPACA_DATA_FEED=iex` |
 | No Discord messages | Bot tab → **Send test** shows the reason; check `DISCORD_WEBHOOK_URL` and restart the backend |
 | "Scanner unavailable" on the Bot tab | The bot is using `STOCK_SYMBOLS` instead; see the backend log for the screener error |
+| Intel source shows a red error | The card on the Intel tab says why: 403 means blocked or wrong credentials, 429 means rate limited (it retries next run) |
 | Bot skips signals | See the reason in `POST /api/bot/run` → `skipped`, or the Bot tab activity log |
 | Dashboard says "API offline" | `docker compose ps` – the backend may still be starting; `docker compose logs backend` |
 | Can't log in as admin | `docker compose exec backend python manage.py set-password admin` (see section 5) |

@@ -105,6 +105,29 @@ class Config:
     NOTIFY_SIGNALS = _env_bool('NOTIFY_SIGNALS', True)
     NOTIFY_TRADES = _env_bool('NOTIFY_TRADES', True)
 
+    # Market intel (see intel/service.py)
+    INTEL_ENABLED = _env_bool('INTEL_ENABLED', True)
+    INTEL_AFFECTS_TRADING = _env_bool('INTEL_AFFECTS_TRADING', True)  # false = collect and show only
+    INTEL_INTERVAL_MINUTES = _env_int('INTEL_INTERVAL_MINUTES', 15)
+    INTEL_NEWS = _env_bool('INTEL_NEWS', True)
+    INTEL_ANOMALIES = _env_bool('INTEL_ANOMALIES', True)
+    INTEL_STOCKTWITS = _env_bool('INTEL_STOCKTWITS', True)
+    INTEL_STOCKTWITS_MAX_SYMBOLS = _env_int('INTEL_STOCKTWITS_MAX_SYMBOLS', 15)
+    SEC_USER_AGENT = os.getenv('SEC_USER_AGENT', '')            # e.g. "DayTradingBot you@example.com"
+    INTEL_SEC_HOURS = _env_int('INTEL_SEC_HOURS', 6)            # how often to check SEC filings
+    INTEL_SEC_DAYS = _env_int('INTEL_SEC_DAYS', 30)             # how far back insider trades count
+    REDDIT_CLIENT_ID = os.getenv('REDDIT_CLIENT_ID', '')
+    REDDIT_CLIENT_SECRET = os.getenv('REDDIT_CLIENT_SECRET', '')
+    REDDIT_USER_AGENT = os.getenv('REDDIT_USER_AGENT', '')
+    INTEL_VOTE_WEIGHT = _env_float('INTEL_VOTE_WEIGHT', 0.1)
+    INTEL_BOOST = _env_float('INTEL_BOOST', 0.03)               # confidence change per agreeing/opposing vote
+    INTEL_MAX_ADJUST = _env_float('INTEL_MAX_ADJUST', 0.10)     # total cap on that change
+    INTEL_NEWS_VETO = _env_bool('INTEL_NEWS_VETO', True)        # bad news blocks buys
+    INTEL_VETO_SENTIMENT = _env_float('INTEL_VETO_SENTIMENT', 0.5)
+    INTEL_INSIDER_BUY_USD = _env_float('INTEL_INSIDER_BUY_USD', 100000)
+    INTEL_INSIDER_SELL_USD = _env_float('INTEL_INSIDER_SELL_USD', 10000000)
+    INTEL_BUZZ_RATIO = _env_float('INTEL_BUZZ_RATIO', 3.0)
+
     # Machine learning
     MODEL_PATH = os.getenv('MODEL_PATH', 'model_files/')
     USE_ML_ADJUSTMENT = _env_bool('USE_ML_ADJUSTMENT', True)
@@ -126,6 +149,9 @@ class TestingConfig(Config):
     USE_ML_ADJUSTMENT = False
     AUTO_SCAN = False
     DISCORD_WEBHOOK_URL = ''
+    SEC_USER_AGENT = ''
+    REDDIT_CLIENT_ID = ''
+    INTEL_STOCKTWITS = False
     ADMIN_PASSWORD = ''
 
 
