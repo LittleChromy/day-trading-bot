@@ -1,5 +1,20 @@
 # Day Trading Bot - Changelog
 
+## [1.7.0] - 2026-12-10
+
+### Added
+- Cloud server deployment (DEPLOY.md): `deploy/setup-server.sh` sets up a fresh Ubuntu server
+  (Docker, firewall, fail2ban, swap, automatic security updates), asks for the settings and
+  starts the bot behind Caddy with automatic HTTPS for your domain or a free sslip.io address
+- `tradingbot` command on the server: status, logs, settings, update, backup, restore; nightly
+  database backups (14 kept)
+- Rebranded as KingArthur's Day Trading Bot
+
+### Fixed
+- Behind a proxy, failed logins were counted for all visitors together, so anyone could lock
+  the admin out for 15 minutes; they are now counted per real visitor address (Caddy sets
+  `X-Real-Client-IP` and strips forged `CF-*` headers)
+
 ## [1.6.0] - 2026-12-09
 
 ### Added

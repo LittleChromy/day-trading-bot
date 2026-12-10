@@ -33,7 +33,8 @@ cp .env.example .env      # add your Alpaca paper API keys
 ./start.sh                # docker compose up
 ```
 
-Open http://localhost:3000. See [SETUP.md](SETUP.md) for local development, configuration,
+Open http://localhost:3000. To run it 24/7 on a ~$6/month cloud server with your own web
+address, see [DEPLOY.md](DEPLOY.md). See [SETUP.md](SETUP.md) for local development, configuration,
 how the bot decides and the full API reference.
 
 ## Tech stack
@@ -67,6 +68,8 @@ backend/
 frontend/
   src/components/        Bot, Signals, Trades, Analytics, Backtest panels
 docker-compose.yml
+docker-compose.server.yml HTTPS web server add-on for a cloud server
+deploy/                setup-server.sh, tradingbot command, Caddyfile
 ```
 
 ## Warning

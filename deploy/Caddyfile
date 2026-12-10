@@ -1,0 +1,21 @@
+# Public web server for a cloud install (see DEPLOY.md).
+# Gets and renews the HTTPS certificate for DOMAIN automatically.
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy frontend:3000 {
+		# The bot throttles password guessing per visitor using this header,
+		# so set it from the real connection and drop anything a visitor sends.
+		header_up X-Real-Client-IP {remote_host}
+		header_up -CF-Connecting-IP
+		header_up -CF-Ray
+	}
+}

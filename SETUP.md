@@ -24,6 +24,9 @@ documented in `.env.example`. The defaults are deliberately safe:
 
 ## 2. Run
 
+To run on a cloud server instead of your PC (online 24/7, own domain, HTTPS), follow
+[DEPLOY.md](DEPLOY.md).
+
 ### Docker (recommended)
 
 ```bash

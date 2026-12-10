@@ -294,3 +294,15 @@ def test_secrets_never_leave_the_server(app, client, user_client):
         for path in ('/api/admin/users', '/api/auth/me', '/api/account/settings', '/api/bot/status'):
             body = c.get(path).get_data(as_text=True)
             assert 'SECRET' not in body and 'password_hash' not in body and 'pbkdf2' not in body, path
+
+
+def test_throttling_is_per_visitor_behind_the_server_proxy(app, admin_id, anon):
+    """On a cloud server every request comes through Caddy; one attacker must not lock out the admin"""
+    attacker = {'Host': 'kingarthur.example', 'X-Real-Client-IP': '198.51.100.7'}
+    owner = {'Host': 'kingarthur.example', 'X-Real-Client-IP': '203.0.113.50'}
+    for _ in range(10):
+        anon.post('/api/auth/login', json={'username': 'admin', 'password': 'nope'}, headers=attacker)
+    assert anon.post('/api/auth/login', json={'username': 'admin', 'password': ADMIN_PASSWORD},
+                     headers=attacker).status_code == 429
+    assert anon.post('/api/auth/login', json={'username': 'admin', 'password': ADMIN_PASSWORD},
+                     headers=owner).status_code == 200

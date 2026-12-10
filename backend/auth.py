@@ -75,10 +75,16 @@ def _user_from_token(token):
 
 
 def _client_id():
-    # Behind the Cloudflare tunnel every request arrives from the same container,
-    # so prefer the visitor address Cloudflare reports.
-    return (request.headers.get('CF-Connecting-IP') or request.headers.get('X-Real-IP')
-            or request.remote_addr or '?')
+    """
+    The visitor's real address, used to throttle password guessing per visitor.
+    Behind a proxy every request arrives from the proxy's container, so use the
+    address the proxy vouches for:
+      * CF-Connecting-IP: set by Cloudflare (the share tunnel)
+      * X-Real-Client-IP: set by Caddy on a cloud server (deploy/Caddyfile), which
+        also strips any CF-* or X-Real-Client-IP header a visitor tries to send
+    """
+    return (request.headers.get('CF-Connecting-IP') or request.headers.get('X-Real-Client-IP')
+            or request.headers.get('X-Real-IP') or request.remote_addr or '?')
 
 
 def is_local_request():

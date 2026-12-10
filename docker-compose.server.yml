@@ -1,0 +1,27 @@
+# Add-on for a cloud server: an HTTPS web server in front of the dashboard.
+# Used by the `tradingbot` command (deploy/tradingbot.sh):
+#   docker compose -f docker-compose.yml -f docker-compose.server.yml up -d
+services:
+  postgres:
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: day-trading-web
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
