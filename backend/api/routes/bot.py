@@ -150,7 +150,7 @@ def notify_test():
     if notifier is None or not notifier.enabled:
         return jsonify({'status': 'error',
                         'message': 'No Discord webhook set. Add one in the Settings tab.'}), 400
-    ok = notifier.send_now('🔔 **Test notification** from your Day Trading Bot. Notifications are working.')
+    ok = notifier.send_now("🔔 **Test notification** from KingArthur's Day Trading Bot. Notifications are working.")
     if ok:
         return jsonify({'status': 'success', 'message': 'Test message sent to Discord'}), 200
     return jsonify({'status': 'error', 'message': notifier.last_error or 'Notification failed'}), 400

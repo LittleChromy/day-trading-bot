@@ -15,6 +15,8 @@ import requests
 
 logger = logging.getLogger(__name__)
 
+BOT_NAME = "KingArthur's Day Trading Bot"  # shown as the sender of Discord messages
+
 _ICONS = {
     'SIGNAL_BUY': '🟢', 'SIGNAL_SELL': '🔴', 'ENTRY': '📥', 'EXIT_WIN': '✅', 'EXIT_LOSS': '❌',
     'CANCELLED': '⚪', 'ERROR': '⚠️', 'HALT': '🛑', 'SUMMARY': '📊', 'CONFIG': '⚙️', 'TEST': '🔔',
@@ -43,7 +45,7 @@ class DiscordNotifier:
     def _deliver(self, content):
         """Send one message now. Returns True on success."""
         try:
-            response = self._post(self.webhook_url, json={'username': 'Day Trading Bot', 'content': content[:1900]},
+            response = self._post(self.webhook_url, json={'username': BOT_NAME, 'content': content[:1900]},
                                   timeout=10)
             status = getattr(response, 'status_code', 204)
             if status == 429:  # rate limited: wait once and retry
@@ -52,7 +54,7 @@ class DiscordNotifier:
                 except Exception:
                     wait = 1.0
                 time.sleep(min(wait, 10))
-                response = self._post(self.webhook_url, json={'username': 'Day Trading Bot', 'content': content[:1900]},
+                response = self._post(self.webhook_url, json={'username': BOT_NAME, 'content': content[:1900]},
                                       timeout=10)
                 status = getattr(response, 'status_code', 204)
             if status >= 300:

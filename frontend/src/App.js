@@ -78,7 +78,7 @@ function App() {
           </span>
           <button className="link-button" onClick={logout}>Log out</button>
         </div>
-        <h1>DAY TRADING BOT</h1>
+        <h1>KINGARTHUR'S DAY TRADING BOT</h1>
         <p>Strategy signals, automated paper trading &amp; performance analytics</p>
         {health && health.status !== 'healthy' && (
           <span className="health-badge bad">API {health.status}</span>
